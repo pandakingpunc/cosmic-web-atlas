@@ -53,6 +53,11 @@ L.push(['virgo', {n:'Başak Kümesi', ra:187.7, dec:12.39, d:16.5, m:1.25, k:'k�
 - `c`: confidence — 'ok' measured, 'approx' position/distance rough, 'debated' disputed.
 - `lbl`: 0 = no label (silent member), 1 = label, 2 = big label (use sparingly).
 - `of`: optional parent structure name (Turkish), shown in search/info only.
+- `img`: optional array of keys into the `ROMAN` table (`// @ROMAN` section), e.g.
+  `img:['fornaxa']`. The info card then shows those images with caption, credit and source
+  link. A `ROMAN` entry is `{src, url, h, t, cr, en:{h, t, cr}}`; `src` must be on a host
+  allowed by the page's CSP `img-src` (currently `https://www.nasa.gov`). `node dev/_harness.mjs`
+  reports unknown keys.
 - `t` + `en.t`: REQUIRED both. 1–3 sentences with at least one concrete fact
   (discovery year, mass, size, notable property). No marketing prose, no "very big".
 
@@ -92,8 +97,8 @@ farObj({n:'El Gordo · ACT-CL J0102−4915', ra:15.72, dec:-49.25, z:.87, shape:
 {q:'Sloan Büyük Duvarı', h:'Sloan Büyük Duvarı', d:550, t:'Türkçe durak metni.',
   en:{h:'Sloan Great Wall', t:'English stop text.'}},
 ```
-Stops go into `TOUR` (the main journey, ordered by distance) or `TOUR2` (the records tour:
-heaviest, largest, most powerful, most distant). `__cw.tourOk` / `__cw.tour2Ok` report whether
+Stops go into `TOUR` (the main journey, ordered by distance), `TOUR2` (the records tour:
+heaviest, largest, most powerful, most distant) or `TOUR3` (Roman Space Telescope first images). `__cw.tourOk` / `__cw.tour2Ok` report whether
 every stop resolves, and `__cw.tour2Missing` lists the ones that do not.
 `q` MUST exactly equal the Turkish name of an existing label (matching is exact after
 lowercasing/Turkish-fold, so copy the string character-for-character). `d`: camera
