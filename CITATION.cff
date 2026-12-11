@@ -12,13 +12,16 @@ abstract: >-
   quasars and record-distance galaxies at their literature positions, and fills
   unmapped regions with a Voronoi foam model. It includes guided tours, search,
   an atlas index, a distance-measuring tool, a look-back-time shell and
-  English/Turkish interfaces. Cosmology: H0 = 70 km/s/Mpc, Omega_m = 0.3.
+  English/Turkish interfaces. The seven first images from NASA's Nancy Grace
+  Roman Space Telescope appear in the info cards of the objects they depict
+  (loaded at run time from NASA), accompanied by a dedicated Roman tour.
+  Cosmology: H0 = 70 km/s/Mpc, Omega_m = 0.3.
 authors:
   - family-names: Karatüm
     given-names: Mustafa
     orcid: "https://orcid.org/0009-0006-7053-2872"
-version: 1.1.1
-date-released: 2026-11-14
+version: 1.2.0
+date-released: 2026-12-11
 doi: 10.5281/zenodo.23541415
 identifiers:
   - type: doi

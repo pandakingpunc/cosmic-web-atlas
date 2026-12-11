@@ -2268,16 +2268,16 @@ const TOUR2 = [
 ];
 /* üçüncü tur: Roman Uzay Teleskobu'nun ilk görüntüleri (7 Aralık 2026) */
 const TOUR3 = [
-  {q: 'Samanyolu', h: 'Roman · Samanyolu\'nun içinden', d: .6,
+  {q: 'Samanyolu', h: 'Roman · Samanyolu\'nun içinden', d: .6, card: 1,
     t: `NASA'nın Nancy Grace Roman Uzay Teleskobu ilk yedi görüntüsünü 7 Aralık 2026'da yayımladı. Dördü kendi galaksimizin içinden: merkezdeki dev kara deliğin çevresinde ~300 milyon yıldız, Avcı ve Karina bulutsuları, ve koronagrafın 113 ışık yılı uzaktaki Beta Carinae'nin ışığını bastırdığı deneme. Görüntüler bilgi kartında.`,
     en:{h:'Roman · inside the Milky Way', t:'NASA\'s Nancy Grace Roman Space Telescope released its first seven images on 7 December 2026. Four come from inside our own galaxy: ~300 million stars around the giant black hole at the center, the Orion and Carina nebulae, and a coronagraph test that dims the light of Beta Carinae, 113 light-years away. The images are in the info card.'}},
-  {q: 'Büyük Macellan Bulutu', h: 'Roman · Büyük Macellan Bulutu', d: .5,
+  {q: 'Büyük Macellan Bulutu', h: 'Roman · Büyük Macellan Bulutu', d: .5, card: 1,
     t: `Samanyolu'nun en büyük uydusunun çekirdeği: sekiz filtrenin hepsiyle ~28 saat, 2,5 terabayt veri ve 10–15 milyon yıldız. Roman'ın geniş alanı, yanıp sönen değişen yıldızları tek seferde binlercesiyle izlemeye yetiyor.`,
     en:{h:'Roman · Large Magellanic Cloud', t:'The core of the Milky Way\'s largest satellite: ~28 hours in all eight filters, 2.5 terabytes of data and 10–15 million stars. Roman\'s wide field is enough to follow thousands of blinking variable stars at once.'}},
-  {q: 'NGC 1316 · Fırın A', h: 'Roman · Fırın A ve NGC 1317', d: 2,
+  {q: 'NGC 1316 · Fırın A', h: 'Roman · Fırın A ve NGC 1317', d: 10, card: 1,
     t: `~65 milyon ışık yılı uzakta, Fırın Kümesi'nin kenarında: Fırın A ve küçük sarmal komşusu NGC 1317 tek karede, 9 saatte. Fırın A'nın kabukları ~3 milyar yıl önce başlayan ve hâlâ süren bir birleşmenin izleri.`,
     en:{h:'Roman · Fornax A and NGC 1317', t:'~65 million light-years away, at the edge of the Fornax Cluster: Fornax A and its small spiral neighbor NGC 1317 in a single frame, in 9 hours. Fornax A\'s shells are the traces of a merger that began ~3 billion years ago and is still under way.'}},
-  {q: 'Abell 3128', h: 'Roman · Abell 3128 ve derin alan', d: 40,
+  {q: 'Abell 3128', h: 'Roman · Abell 3128 ve derin alan', d: 90, card: 1,
     t: `İlk görüntülerin en uzağı: ~800 milyon ışık yılı uzaktaki Abell 3128 kümesi ve arkasında yüz binlerce gökada. Tayf da içeren tek ilk görüntü; Roman'ın asıl işi, böyle alanlarla kozmik ağın ve karanlık enerjinin haritasını çıkarmak. Tur burada bitiyor.`,
     en:{h:'Roman · Abell 3128 and the deep field', t:'The most distant of the first images: the Abell 3128 cluster, ~800 million light-years away, with hundreds of thousands of galaxies behind it. The only first image that also has spectra; Roman\'s main job is to map the cosmic web and dark energy with fields like this. The tour ends here.'}},
 ];
@@ -2289,7 +2289,7 @@ const TOURS = {1: {list: TOUR, btn: 'tourBtn', start: 'tourStart', stop: 'tourSt
 function tourBtns() { for (const k in TOURS) { const T = TOURS[k]; $(T.btn).textContent = t(tour && tour.k == k ? T.stop : T.start); } }
 function tourStart(k = 1) {
   const rot = tour ? tour.rot : controls.autoRotate;
-  const stops = TOURS[k].list.map(s => { const l = findStop(s.q); return l ? {...s, p: (l.info ? l.info.p : l.o.position).clone()} : null; }).filter(Boolean);
+  const stops = TOURS[k].list.map(s => { const l = findStop(s.q); return l ? {...s, p: (l.info ? l.info.p : l.o.position).clone(), info: l.info} : null; }).filter(Boolean);
   if (!stops.length) return;
   tour = {stops, i: 0, rot, k};
   controls.autoRotate = false;
@@ -2306,6 +2306,7 @@ function tourRender() {
 function tourGo(i) {
   tour.i = i; const s = tour.stops[i];
   flyTo(s.p, s.d, 2.4);
+  if (s.card && s.info) select(s.info);
   tourRender();
   $('tourPrev').disabled = i === 0;
   $('tourNext').disabled = i === tour.stops.length - 1;
@@ -2557,5 +2558,5 @@ renderer.setAnimationLoop(() => {
 });
 window.__cw = {OBJ, P, real, realPts, desi, desiPts, load2MRS, known: known.n, guess: guess.n, haze: haze.n, nodes: nodes.length, edges: ed.size, DC, zOfD, TL,
   labels: labels.length, far: FAR.length, sc: SC.length, voids: VOIDS.length, tourOk: TOUR.every(s => findStop(s.q)), tour2Ok: TOUR2.every(s => findStop(s.q)), tour2Missing: TOUR2.filter(s => !findStop(s.q)).map(s => s.q),
-  tour3Ok: TOUR3.every(s => findStop(s.q)), tour3Missing: TOUR3.filter(s => !findStop(s.q)).map(s => s.q), ROMAN, romanRender};
+  tour3Ok: TOUR3.every(s => findStop(s.q)), tour3Missing: TOUR3.filter(s => !findStop(s.q)).map(s => s.q), ROMAN, romanRender, TOUR3, findStop, tourStart, tourGo, tourEnd};
 </script>

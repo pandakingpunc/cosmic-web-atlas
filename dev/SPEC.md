@@ -102,7 +102,8 @@ heaviest, largest, most powerful, most distant) or `TOUR3` (Roman Space Telescop
 every stop resolves, and `__cw.tour2Missing` lists the ones that do not.
 `q` MUST exactly equal the Turkish name of an existing label (matching is exact after
 lowercasing/Turkish-fold, so copy the string character-for-character). `d`: camera
-distance for the stop. Narrative: one paragraph, connects to the journey's arc.
+distance for the stop. `card: 1` (optional): open that stop object's info card via
+`select(info)` on arrival (used on `TOUR3`). Narrative: one paragraph, connects to the journey's arc.
 
 ## EXISTING IDS (do NOT redefine)
 The two lists below date from the first expansion; the atlas has grown since (208 ids,
