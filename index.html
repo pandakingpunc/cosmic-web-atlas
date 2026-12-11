@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://vizier.cds.unistra.fr https://vizier.cfa.harvard.edu https://pandakingpunc.github.io; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://vizier.cds.unistra.fr https://vizier.cfa.harvard.edu https://pandakingpunc.github.io; img-src 'self' data: blob: https://www.nasa.gov; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Cosmic Web Atlas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -165,6 +165,15 @@ kbd{font:500 10.5px/1 var(--f-data);border:1px solid var(--rule);border-bottom-w
 .act.sub{background:rgba(255,255,255,.04);border-color:var(--rule);color:#c4cae0}
 .act.sub:hover{background:rgba(255,255,255,.09)}
 
+/* bilgi kartı: Roman'ın ilk görüntüleri */
+.roman{margin:0 0 12px}
+.roman h3{margin:0 0 6px;font:500 10px/1 var(--f-data);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.roman figure{margin:0 0 10px}
+.roman img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--rule);background:rgba(255,255,255,.03)}
+.roman figcaption{margin-top:5px;font-size:12px;color:#c4cae0;text-wrap:pretty}
+.roman figcaption b{color:var(--ink);font-weight:600}
+.roman figcaption small{display:block;margin-top:3px;font:400 10px/1.35 var(--f-data);color:var(--muted)}
+.roman figcaption a{color:#9fd0ff}
 /* bilgi kartı: en yakın komşular ve ölçüm satırı */
 .near{margin:0 0 12px}
 .near h3{margin:0 0 6px;font:500 10px/1 var(--f-data);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -254,6 +263,7 @@ kbd{font:500 10.5px/1 var(--f-data);border:1px solid var(--rule);border-bottom-w
       <div class="navrow">
         <button id="tourBtn" class="act">Start tour</button>
         <button id="tour2Btn" class="mini" data-i18n="tour2">Records tour</button>
+        <button id="tour3Btn" class="mini" data-i18n="tour3">Roman's first images</button>
       </div>
       <div class="navrow">
         <button id="catBtn" class="mini" data-i18n="catBtn">Atlas index</button>
@@ -319,6 +329,7 @@ kbd{font:500 10.5px/1 var(--f-data);border:1px solid var(--rule);border-bottom-w
     <dt id="iMeasT" class="meas" hidden></dt><dd id="iMeas" class="meas" hidden></dd>
   </dl>
   <p id="iDesc"></p>
+  <div class="roman" id="iImg" hidden></div>
   <div class="near" id="iNearBox">
     <h3 data-i18n="near">Nearest neighbors</h3>
     <ul id="iNear"></ul>
@@ -363,6 +374,7 @@ kbd{font:500 10.5px/1 var(--f-data);border:1px solid var(--rule);border-bottom-w
     <dt><kbd>F</kbd></dt><dd data-i18n="k_far">Toggle distant objects</dd>
     <dt><kbd>T</kbd></dt><dd data-i18n="k_tour">Start / end the guided tour</dd>
     <dt><kbd>R</kbd></dt><dd data-i18n="k_tour2">Start / end the records tour</dd>
+    <dt><kbd>N</kbd></dt><dd data-i18n="k_tour3">Start / end the Roman first-images tour</dd>
     <dt><kbd>I</kbd></dt><dd data-i18n="k_cat">Open / close the atlas index</dd>
     <dt><kbd>M</kbd></dt><dd data-i18n="k_meas">Measure from the selected object</dd>
     <dt><kbd>O</kbd></dt><dd data-i18n="k_motion">Toggle our motion arrow</dd>
@@ -425,6 +437,8 @@ const STR = {
     k_guess: 'Toggle estimated web', k_voids: 'Toggle voids', k_zoa: 'Toggle Zone of Avoidance', k_far: 'Toggle distant objects',
     hint: 'drag: rotate · wheel: zoom · right-click: pan · click a label: details · ? shortcuts',
     tour2: 'Records tour', tour2Stop: 'End records tour', tour2Eyebrow: 'Records of the universe',
+    tour3: 'Roman\'s first images', tour3Stop: 'End Roman tour', tour3Eyebrow: 'Roman Space Telescope · first images',
+    k_tour3: 'Start / end the Roman first-images tour', romanH: 'Roman Space Telescope · first images (7 Dec 2026)', romanSrc: 'NASA page', romanCr: 'Credit',
     catBtn: 'Atlas index', catTitle: 'Atlas index', catKindsAria: 'Filter by kind', catAll: 'all', catSort: 'Sort by', sortDist: 'distance', sortName: 'name',
     catCount: (n, m) => n === m ? nf(n) + ' objects' : nf(n) + ' of ' + nf(m) + ' objects',
     hLook: 'Look back in time', lookL: 'Light sent',
@@ -469,6 +483,8 @@ const STR = {
     k_guess: 'Tahmini ağı aç / kapat', k_voids: 'Boşlukları aç / kapat', k_zoa: 'Kaçınma Bölgesi\'ni aç / kapat', k_far: 'Uzak nesneleri aç / kapat',
     hint: 'sürükle: döndür · tekerlek: yakınlaş · sağ tık: kaydır · etikete tıkla: bilgi · ? kısayollar',
     tour2: 'Rekorlar turu', tour2Stop: 'Rekorlar turunu bitir', tour2Eyebrow: 'Evrenin rekorları',
+    tour3: 'Roman\'ın ilk görüntüleri', tour3Stop: 'Roman turunu bitir', tour3Eyebrow: 'Roman Uzay Teleskobu · ilk görüntüler',
+    k_tour3: 'Roman ilk görüntüler turunu başlat / bitir', romanH: 'Roman Uzay Teleskobu · ilk görüntüler (7 Aralık 2026)', romanSrc: 'NASA sayfası', romanCr: 'Görsel',
     catBtn: 'Atlas dizini', catTitle: 'Atlas dizini', catKindsAria: 'Türe göre süz', catAll: 'tümü', catSort: 'Sırala', sortDist: 'uzaklık', sortName: 'ad',
     catCount: (n, m) => n === m ? nf(n) + ' nesne' : nf(m) + ' nesneden ' + nf(n) + ' tanesi',
     hLook: 'Zamanda geriye bak', lookL: 'Işığın çıkışı',
@@ -552,11 +568,11 @@ const OBJ = {};
 const def = (id, o) => { o.id = id; OBJ[id] = o; return o; };
 const L = [
   // Yerel Grup
-  ['mw',   {n:'Samanyolu', ra:0, dec:0, d:0, m:0, k:'gökada', lv:'lg', c:'ok', lbl:1, t:'Evimiz. Yerel Grup\'un iki büyük sarmalından biri; 100–400 milyar yıldız, ~30 kpc çap.', en:{n:'Milky Way', t:'Our home. One of the two large spirals of the Local Group; 100–400 billion stars, ~30 kpc across.'}}],
+  ['mw',   {n:'Samanyolu', ra:0, dec:0, d:0, m:0, k:'gökada', lv:'lg', c:'ok', lbl:1, img:['gc', 'orion', 'carina', 'betacar'], t:'Evimiz. Yerel Grup\'un iki büyük sarmalından biri; 100–400 milyar yıldız, ~30 kpc çap.', en:{n:'Milky Way', t:'Our home. One of the two large spirals of the Local Group; 100–400 billion stars, ~30 kpc across.'}}],
   ['m31',  {n:'Andromeda (M31)', ra:10.68, dec:41.27, d:0.78, m:0, k:'gökada', lv:'lg', c:'ok', lbl:1, t:'Yerel Grup\'un en büyük gökadası. Bize ~110 km/s ile yaklaşıyor; birkaç milyar yıl içinde Samanyolu ile birleşmesi bekleniyor. Çapı yaklaşık 220 bin ışık yılı; Hubble 1923\'te içindeki Cepheidlerle onun ayrı bir gökada olduğunu gösterdi.', en:{n:'Andromeda (M31)', t:'The largest galaxy of the Local Group. It is approaching us at ~110 km/s and is expected to merge with the Milky Way within a few billion years. About 220,000 light-years across; in 1923 Hubble used its Cepheids to show it is a separate galaxy.'}}],
   ['m33',  {n:'Üçgen (M33)', ra:23.46, dec:30.66, d:0.86, m:0, k:'gökada', lv:'lg', c:'ok', lbl:1, t:'Yerel Grup\'un üçüncü büyük üyesi; Andromeda\'nın uydusu olabilir. İçindeki NGC 604, yerel evrendeki en büyük yıldız oluşum bölgelerinden biri.', en:{n:'Triangulum (M33)', t:'The third-largest member of the Local Group; possibly a satellite of Andromeda. Its NGC 604 is one of the largest star-forming regions in the local universe.'}}],
   // Yerel Grup: uydular ve cüce gökadalar
-  ['lmc',  {n:'Büyük Macellan Bulutu', ra:80.89, dec:-69.76, d:.0496, m:0, k:'gökada', lv:'sat', c:'ok', lbl:1, of:'Samanyolu alt grubu', t:'Samanyolu\'nun en büyük uydusu, Yerel Grup\'un dördüncü büyük gökadası. İçindeki Tarantula Bulutu yerel evrenin en büyük yıldız oluşum bölgesi; 1987\'de burada SN 1987A patladı.', en:{n:'Large Magellanic Cloud', t:'The Milky Way\'s largest satellite and the fourth-largest galaxy of the Local Group. Its Tarantula Nebula is the largest star-forming region in the local universe; SN 1987A exploded here in 1987.'}}],
+  ['lmc',  {n:'Büyük Macellan Bulutu', ra:80.89, dec:-69.76, d:.0496, m:0, k:'gökada', lv:'sat', c:'ok', lbl:1, img:['lmc'], of:'Samanyolu alt grubu', t:'Samanyolu\'nun en büyük uydusu, Yerel Grup\'un dördüncü büyük gökadası. İçindeki Tarantula Bulutu yerel evrenin en büyük yıldız oluşum bölgesi; 1987\'de burada SN 1987A patladı.', en:{n:'Large Magellanic Cloud', t:'The Milky Way\'s largest satellite and the fourth-largest galaxy of the Local Group. Its Tarantula Nebula is the largest star-forming region in the local universe; SN 1987A exploded here in 1987.'}}],
   ['smc',  {n:'Küçük Macellan Bulutu', ra:13.19, dec:-72.83, d:.062, m:0, k:'gökada', lv:'sat', c:'ok', lbl:1, of:'Samanyolu alt grubu', t:'Macellan Bulutları\'nın küçüğü; Büyük Macellan Bulutu\'yla birlikte Samanyolu\'nun çekimi altında. Düzensiz yapılı, gaz ve yıldız oluşumu bol bir gökada.', en:{n:'Small Magellanic Cloud', t:'The smaller of the Magellanic Clouds; bound by the Milky Way\'s gravity together with the Large Magellanic Cloud. An irregular galaxy rich in gas and star formation.'}}],
   ['sagdeg',{n:'Yay Cüce Gökadası (SagDEG)', ra:283.76, dec:-30.55, d:.026, m:0, k:'gökada', lv:'sat', c:'ok', lbl:1, of:'Samanyolu alt grubu', t:'1994\'te bulunan cüce gökada; Samanyolu onu gelgit kuvvetiyle parçalıyor. Geriye kalan yıldız akıntısı hâlâ gökadamızın çevresini sarıyor.', en:{n:'Sagittarius Dwarf Galaxy (SagDEG)', t:'A dwarf galaxy discovered in 1994; the Milky Way is tearing it apart with tidal forces. The remaining stellar stream still wraps around our galaxy.'}}],
   ['n6822', {n:'Barnard\'ın Cüce Gökadası (NGC 6822)', ra:296.23, dec:-14.81, d:.5, m:0, k:'gökada', lv:'lg', c:'ok', lbl:1, of:'Yerel Grup', t:'E. E. Barnard\'ın 1884\'te bulduğu düzensiz cüce; nötr hidrojeni bol, yıldız oluşumu sürüyor.', en:{n:'Barnard\'s Galaxy (NGC 6822)', t:'An irregular dwarf found by E. E. Barnard in 1884; rich in neutral hydrogen, with ongoing star formation.'}}],
@@ -639,7 +655,9 @@ const L = [
   // Horologium–Reticulum
   ['a3266',{n:'Abell 3266', ra:67.8, dec:-61.45, z:.0594, m:1.2, k:'küme', lv:'web', c:'ok', lbl:0, of:'Horologium–Reticulum', en:{n:'Abell 3266'}}],
   ['a3158',{n:'Abell 3158', ra:55.72, dec:-53.63, z:.059, m:.8, k:'küme', lv:'web', c:'ok', lbl:0, of:'Horologium–Reticulum', en:{n:'Abell 3158'}}],
-  ['a3128',{n:'Abell 3128', ra:52.47, dec:-52.58, z:.06, m:.7, k:'küme', lv:'web', c:'ok', lbl:0, of:'Horologium–Reticulum', en:{n:'Abell 3128'}}],
+  ['a3128',{n:'Abell 3128', ra:52.47, dec:-52.58, z:.06, m:.7, k:'küme', lv:'lani web', c:'ok', lbl:1, of:'Horologium–Reticulum', img:['a3128'],
+    t:'Saat–Ağ Süperkümesi\'nin z ≈ 0,06\'daki zengin kümesi, ~800 milyon ışık yılı uzakta, birkaç yüz üyesiyle. 2026\'da Roman Uzay Teleskobu\'nun ilk görüntülerinden birine konu oldu: arka planında yüz binlerce gökada seçiliyor.',
+    en:{n:'Abell 3128', t:'A rich cluster of the Horologium–Reticulum Supercluster at z ≈ 0.06, ~800 million light-years away, with a few hundred members. In 2026 it was the subject of one of the Roman Space Telescope\'s first images, which picks out hundreds of thousands of galaxies behind it.'}}],
   ['a3112',{n:'Abell 3112', ra:49.49, dec:-44.24, z:.075, m:.8, k:'küme', lv:'web', c:'ok', lbl:0, of:'Horologium–Reticulum', en:{n:'Abell 3112'}}],
   // Balık–Balina
   ['a85',  {n:'Abell 85', ra:10.46, dec:-9.3, z:.0551, m:1.2, k:'küme', lv:'web', c:'ok', lbl:0, of:'Balık–Balina', en:{n:'Abell 85'}}],
@@ -693,7 +711,7 @@ L.push(['m82', {n:'Puro Gökadası (M82)', ra:148.97, dec:69.68, d:3.6, m:0, k:'
 L.push(['n2403g', {n:'NGC 2403 Grubu', ra:114.21, dec:65.6, d:3, m:.1, k:'grup', lv:'local', c:'ok', lbl:1, t:'Zürafa takımyıldızındaki NGC 2403 çevresindeki küçük grup; ~3 Mpc uzakta, M81 Grubu\'nun çeperinde sayılıyor. NGC 2403, M33 benzeri bol yıldız oluşumlu bir sarmal.', en:{n:'NGC 2403 Group', t:'The small group around NGC 2403 in Camelopardalis, ~3 Mpc away, counted on the outskirts of the M81 Group. NGC 2403 is an M33-like spiral rich in star-forming regions.'}}]);
 L.push(['m51', {n:'Girdap Gökadası (M51)', ra:202.47, dec:47.2, d:7.6, m:0, k:'gökada', lv:'local', c:'ok', lbl:1, of:'M51 Grubu', t:'Messier\'nin 1773\'te katalogladığı Girdap Gökadası; ~7,6 Mpc uzakta. 1845\'te Lord Rosse\'un sarmal yapısını gördüğü ilk "bulutsu"; arkadaşı NGC 5195 ile etkileşiyor.', en:{n:'Whirlpool Galaxy (M51)', t:'The Whirlpool Galaxy, cataloged by Messier in 1773, ~7.6 Mpc away. The first "nebula" whose spiral structure was seen, by Lord Rosse in 1845; it interacts with its companion NGC 5195.'}}]);
 L.push(['m106', {n:'M106', ra:184.74, dec:47.3, d:7.6, m:0, k:'gökada', lv:'local', c:'ok', lbl:1, of:'Av Köpekleri II Grubu', t:'Méchain\'nin 1781\'de bulduğu sarmal; merkezindeki su megamaseri sayesinde mesafesi hassas ölçüldü: 7,6 Mpc. Aktif çekirdekli, "anormal kolları" olan bir Seyfert.', en:{n:'Messier 106', t:'A spiral found by Méchain in 1781; its central water megamaser allowed a precise distance of 7.6 Mpc. A Seyfert with an active nucleus and "anomalous arms".'}}]);
-L.push(['n1316', {n:'NGC 1316 · Fırın A', ra:50.67, dec:-37.21, d:19, m:0, k:'gökada', lv:'local', c:'ok', lbl:1, of:'Fırın Kümesi', t:'James Dunlop\'un 1826\'da bulduğu Fırın A radyo gökadası; Fırın Kümesi\'nin kenarında, 19 Mpc uzakta. Gökyüzünün dördüncü parlak radyo kaynağı; toz şeritleri ve kabukları ~3 milyar yıl önce bir gökada yuttuğunu gösteriyor.', en:{n:'NGC 1316 · Fornax A', t:'The Fornax A radio galaxy, found by James Dunlop in 1826, 19 Mpc away at the edge of the Fornax Cluster. The fourth-brightest radio source in the sky; its dust lanes and shells show it swallowed a galaxy ~3 billion years ago.'}}]);
+L.push(['n1316', {n:'NGC 1316 · Fırın A', ra:50.67, dec:-37.21, d:19, m:0, k:'gökada', lv:'local', c:'ok', lbl:1, img:['fornaxa'], of:'Fırın Kümesi', t:'James Dunlop\'un 1826\'da bulduğu Fırın A radyo gökadası; Fırın Kümesi\'nin kenarında, 19 Mpc uzakta. Gökyüzünün dördüncü parlak radyo kaynağı; toz şeritleri ve kabukları ~3 milyar yıl önce bir gökada yuttuğunu gösteriyor.', en:{n:'NGC 1316 · Fornax A', t:'The Fornax A radio galaxy, found by James Dunlop in 1826, 19 Mpc away at the edge of the Fornax Cluster. The fourth-brightest radio source in the sky; its dust lanes and shells show it swallowed a galaxy ~3 billion years ago.'}}]);
 // ---- Kozmik ağ genişlemesi: 2025 Böhringer haritası ve klasik yapıların kümeleri ----
 L.push(['a3667', {n:'Abell 3667', ra:303.13, dec:-56.84, z:.056, m:1.1, k:'küme', lv:'web', c:'ok', lbl:1,
   t:'Yakın evrenin en kütleli birleşme kümelerinden (~235 Mpc uzakta). İki yanında dev radyo kalıntıları taşır; kuzeybatıdaki, bilinen en parlak radyo kalıntılarından biridir. 2025\'te DECam ile küme içi dağınık ışığı derinlemesine görüntülendi.',
@@ -910,6 +928,53 @@ L.push(['a2362', {n:'Abell 2362', ra:325.179, dec:-14.272, z:0.0609, m:0.4, k:'k
 L.push(['a2372', {n:'Abell 2372', ra:326.27, dec:-19.938, z:0.0576, m:0.4, k:'küme', lv:'lani web', c:'ok', lbl:0, of:'Oğlak Süperkümesi',
   t:'z=0,058; Oğlak Süperkümesi\'nin güneydeki üyesi.',
   en:{n:'Abell 2372', t:'z=0.058; southern member of the Capricornus Supercluster.'}}]);
+
+// @ROMAN — Nancy Grace Roman Uzay Teleskobu'nun ilk görüntüleri (NASA, 7 Aralık 2026; RELEASE26-101).
+// Görseller depoda tutulmaz: bilgi kartı onları NASA'nın sunucusundan yükler (CSP img-src'de www.nasa.gov).
+// Nesnelere `img:['anahtar', ...]` alanıyla bağlanır.
+L.push(['n1317', {n:'NGC 1317', ra:50.695, dec:-37.100, d:19, m:0, k:'gökada', lv:'local', c:'ok', lbl:1, of:'Fırın Kümesi', img:['fornaxa'],
+  t:'Fırın A\'nın (NGC 1316) gökyüzünde yalnızca ~6′ kuzeyindeki küçük sarmal komşusu; James Dunlop 1826\'da buldu. Roman\'ın ilk görüntülerinden birinde Fırın A ile aynı karede.',
+  en:{n:'NGC 1317', t:'The small spiral neighbor of Fornax A (NGC 1316), only ~6′ north of it on the sky; found by James Dunlop in 1826. It shares the frame with Fornax A in one of Roman\'s first images.'}}]);
+const ROMAN_CR = 'NASA, STScI, Caltech/IPAC';
+const ROMAN_PAGE = 'https://science.nasa.gov/missions/roman-space-telescope/';
+const ROMAN_IMG = 'https://www.nasa.gov/wp-content/uploads/2026/12/';
+const ROMAN = {
+  gc: {src: ROMAN_IMG + 'galactic-center-crop.jpg?w=1024', url: ROMAN_PAGE + 'nasas-roman-reveals-milky-way-heart-home-of-monster-black-hole/',
+    h: 'Samanyolu\'nun kalbi', t: 'Galaksimizin merkezindeki dev kara deliğin çevresi: Roman\'ın 28 görüş alanından birleştirilmiş, ~300 milyon yıldızlı mozaik.',
+    cr: ROMAN_CR + '; işleme: A. Pagan, J. DePasquale (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)',
+    en: {h: 'The heart of the Milky Way', t: 'The surroundings of the giant black hole at the center of our galaxy: a mosaic of ~300 million stars stitched from 28 Roman fields of view.',
+      cr: ROMAN_CR + '; processing: A. Pagan, J. DePasquale (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)'}},
+  orion: {src: ROMAN_IMG + 'orion-crop.jpg?w=1024', url: ROMAN_PAGE + 'nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/',
+    h: 'Avcı (Orion) Bulutsusu', t: '~1.500 ışık yılı uzaktaki yıldız doğum bölgesi; sekiz görüş alanından birleştirildi, 10 saatte çekildi.',
+    cr: ROMAN_CR + '; işleme: J. DePasquale (STScI), R. Hurt (Caltech/IPAC), A. Pagan, D. Fadda (STScI), M. Rizzo (NASA Goddard)',
+    en: {h: 'Orion Nebula', t: 'The star-forming region ~1,500 light-years away; stitched from eight fields of view, captured in 10 hours.',
+      cr: ROMAN_CR + '; processing: J. DePasquale (STScI), R. Hurt (Caltech/IPAC), A. Pagan, D. Fadda (STScI), M. Rizzo (NASA Goddard)'}},
+  carina: {src: ROMAN_IMG + 'carina-crop.jpg?w=1024', url: ROMAN_PAGE + 'nasas-roman-sees-stellar-melting-pot-in-carina-nebula-complex/',
+    h: 'Karina (Carina) Bulutsusu', t: '~7.600 ışık yılı uzaktaki bulutsu kompleksinin milyar pikselli görüntüsü; 9 saatte birleştirildi.',
+    cr: ROMAN_CR + '; işleme: J. DePasquale, A. Pagan (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)',
+    en: {h: 'Carina Nebula', t: 'A billion-pixel view of the nebula complex ~7,600 light-years away, assembled in 9 hours.',
+      cr: ROMAN_CR + '; processing: J. DePasquale, A. Pagan (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)'}},
+  betacar: {src: ROMAN_IMG + '4932fa03-92ec-4e1f-89ed-a48a3c7ceb8e.gif', url: ROMAN_PAGE + 'nasas-roman-successfully-masks-glare-of-nearby-star-beta-carinae/',
+    h: 'Beta Carinae · koronagraf', t: '113 ışık yılı uzaktaki yıldızın ışığını Koronagraf Aleti\'nin bastırışı: soluk gezegenleri görmek için yapılan ilk deneme.',
+    cr: 'NASA, JPL, Caltech/IPAC, STScI; işleme: G. Ruane, J. Seo (JPL), R. Hurt (Caltech/IPAC)',
+    en: {h: 'Beta Carinae · coronagraph', t: 'The Coronagraph Instrument dimming the light of a star 113 light-years away: a first test of the technique for seeing faint planets.',
+      cr: 'NASA, JPL, Caltech/IPAC, STScI; processing: G. Ruane, J. Seo (JPL), R. Hurt (Caltech/IPAC)'}},
+  lmc: {src: ROMAN_IMG + 'lmc-crop.jpg?w=1024', url: ROMAN_PAGE + 'nasas-roman-captures-oddball-stars-blinking-in-large-magellanic-cloud/',
+    h: 'Büyük Macellan Bulutu\'nun çekirdeği', t: 'Sekiz filtrenin hepsiyle ~28 saatlik çekim, 2,5 terabayt veri, 10–15 milyon yıldız.',
+    cr: ROMAN_CR + '; işleme: A. Pagan, J. DePasquale (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)',
+    en: {h: 'Core of the Large Magellanic Cloud', t: 'About 28 hours of imaging in all eight filters, 2.5 terabytes of data, 10–15 million stars.',
+      cr: ROMAN_CR + '; processing: A. Pagan, J. DePasquale (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)'}},
+  fornaxa: {src: ROMAN_IMG + 'fornax-a-crop.jpg?w=1024', url: ROMAN_PAGE + 'in-single-new-image-nasas-roman-captures-galaxy-in-flux/',
+    h: 'Fırın A (NGC 1316) ve NGC 1317', t: '~65 milyon ışık yılı uzaktaki çift, tek karede 9 saatte; başka teleskoplar 100\'den fazla kare ve bir aydan uzun süre isterdi. ~3 milyar yıl önce başlayan birleşmenin izleri görülüyor.',
+    cr: ROMAN_CR + '; işleme: A. Pagan, J. DePasquale (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)',
+    en: {h: 'Fornax A (NGC 1316) and NGC 1317', t: 'The pair ~65 million light-years away, in a single 9-hour frame; other telescopes would need over 100 images and more than a month. Traces of a merger that began ~3 billion years ago are visible.',
+      cr: ROMAN_CR + '; processing: A. Pagan, J. DePasquale (STScI), R. Hurt (Caltech/IPAC), D. Fadda (STScI), M. Rizzo (NASA Goddard)'}},
+  a3128: {src: ROMAN_IMG + 'abell3128-crop.jpg?w=1024', url: ROMAN_PAGE + 'nasas-roman-reveals-cosmic-confetti-sprinkled-in-distant-galaxy-cluster/',
+    h: 'Abell 3128 gökada kümesi', t: '~800 milyon ışık yılı uzaktaki küme, birkaç yüz üyesi ve arkasındaki yüz binlerce gökadayla. İlk görüntüler arasında tayf (grizma) verisi içeren tek görüntü.',
+    cr: 'NASA, Caltech/IPAC, STScI; işleme: R. Hurt (Caltech/IPAC), A. Pagan, J. DePasquale, D. Fadda (STScI), V. Mehta (Caltech/IPAC), M. Rizzo (NASA-GSFC)',
+    en: {h: 'Galaxy cluster Abell 3128', t: 'The cluster ~800 million light-years away, with a few hundred members and hundreds of thousands of galaxies behind it. The only first image that also comes with spectra (grism).',
+      cr: 'NASA, Caltech/IPAC, STScI; processing: R. Hurt (Caltech/IPAC), A. Pagan, J. DePasquale, D. Fadda (STScI), V. Mehta (Caltech/IPAC), M. Rizzo (NASA-GSFC)'}},
+};
 
 for (const [id, o] of L) def(id, o);
 // Sloan Büyük Duvarı ve Güney Kutbu Duvarı: yol noktaları
@@ -1846,7 +1911,7 @@ const CONF_T = {ok: 'conft_ok', approx: 'conft_approx', debated: 'conft_debated'
 const SIZE = {'gökada': 2.5, 'grup': 10, 'küme': 34, 'süperküme': 160, 'duvar': 420};
 for (const o of Object.values(OBJ)) {
   if (!o.lbl) continue;
-  addLabel(o.n, o.p, o.lbl === 2 ? 'major' : '', o.lv, {n: o.n, en: o.en, k: o.k, c: o.c, t: o.t, p: o.p, dist: o.dist, z: o.z, size: SIZE[o.k]});
+  addLabel(o.n, o.p, o.lbl === 2 ? 'major' : '', o.lv, {n: o.n, en: o.en, k: o.k, c: o.c, t: o.t, p: o.p, dist: o.dist, z: o.z, size: SIZE[o.k], img: o.img});
 }
 for (const s of SC) {
   const p = mean(s.of); const lift = p.length() * .07 + 6; p.z += lift;
@@ -1921,10 +1986,30 @@ function select(info) {
     : info.dist < 3 ? t('velBound')
     : info.dist * H0 < CKM ? nf(Math.round(info.dist * H0 / 10) * 10) + ' km/s' : nf(info.dist * H0 / CKM, 2) + ' c';
   $('iDesc').textContent = ds(info) || '';
+  romanRender(info);
   measRender();
   nearRender(info);
   $('info').hidden = false;
   setHash(info);
+}
+// Roman görselleri: NASA sunucusundan yüklenir; yüklenemezse görsel kalkar, açıklama ve bağlantı kalır
+function romanRender(info) {
+  const box = $('iImg'), ks = (info.img || []).filter(k => ROMAN[k]);
+  box.innerHTML = ''; box.hidden = !ks.length;
+  if (!ks.length) return;
+  const mk = (tag, cls, tx) => { const e = document.createElement(tag); if (cls) e.className = cls; if (tx) e.textContent = tx; return e; };
+  box.appendChild(mk('h3', '', t('romanH')));
+  for (const k of ks) {
+    const r = ROMAN[k], e = lang === 'en' ? r.en : r;
+    const f = mk('figure'), a = mk('a'), im = mk('img'), c = mk('figcaption');
+    a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+    im.src = r.src; im.alt = e.h; im.loading = 'lazy'; im.decoding = 'async'; im.onerror = () => im.remove();
+    a.appendChild(im); f.appendChild(a);
+    c.appendChild(mk('b', '', e.h)); c.appendChild(mk('span', '', ' — ' + e.t));
+    const sm = mk('small', '', t('romanCr') + ': ' + e.cr + ' · ');
+    const l2 = mk('a', '', t('romanSrc') + ' ↗'); l2.href = r.url; l2.target = '_blank'; l2.rel = 'noopener';
+    sm.appendChild(l2); c.appendChild(sm); f.appendChild(c); box.appendChild(f);
+  }
 }
 function closeInfo() { $('info').hidden = true; current = null; measRender(); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
 $('infoClose').onclick = closeInfo;
@@ -2181,14 +2266,30 @@ const TOUR2 = [
     t: `Turun ve gözlemlerin bugünkü sınırı: z = 14,44, evren ~280 milyon yaşındayken var olan MoM-z14 (2025). Bir sonraki rekor James Webb'in daha derin taramalarından gelecek.`,
     en:{h:'Record: the most distant galaxy', t:'The current limit of the tour and of observation: MoM-z14 at z = 14.44, which existed when the universe was ~280 million years old (2025). The next record will come from James Webb\'s deeper surveys.'}},
 ];
+/* üçüncü tur: Roman Uzay Teleskobu'nun ilk görüntüleri (7 Aralık 2026) */
+const TOUR3 = [
+  {q: 'Samanyolu', h: 'Roman · Samanyolu\'nun içinden', d: .6, card: 1,
+    t: `NASA'nın Nancy Grace Roman Uzay Teleskobu ilk yedi görüntüsünü 7 Aralık 2026'da yayımladı. Dördü kendi galaksimizin içinden: merkezdeki dev kara deliğin çevresinde ~300 milyon yıldız, Avcı ve Karina bulutsuları, ve koronagrafın 113 ışık yılı uzaktaki Beta Carinae'nin ışığını bastırdığı deneme. Görüntüler bilgi kartında.`,
+    en:{h:'Roman · inside the Milky Way', t:'NASA\'s Nancy Grace Roman Space Telescope released its first seven images on 7 December 2026. Four come from inside our own galaxy: ~300 million stars around the giant black hole at the center, the Orion and Carina nebulae, and a coronagraph test that dims the light of Beta Carinae, 113 light-years away. The images are in the info card.'}},
+  {q: 'Büyük Macellan Bulutu', h: 'Roman · Büyük Macellan Bulutu', d: .5, card: 1,
+    t: `Samanyolu'nun en büyük uydusunun çekirdeği: sekiz filtrenin hepsiyle ~28 saat, 2,5 terabayt veri ve 10–15 milyon yıldız. Roman'ın geniş alanı, yanıp sönen değişen yıldızları tek seferde binlercesiyle izlemeye yetiyor.`,
+    en:{h:'Roman · Large Magellanic Cloud', t:'The core of the Milky Way\'s largest satellite: ~28 hours in all eight filters, 2.5 terabytes of data and 10–15 million stars. Roman\'s wide field is enough to follow thousands of blinking variable stars at once.'}},
+  {q: 'NGC 1316 · Fırın A', h: 'Roman · Fırın A ve NGC 1317', d: 10, card: 1,
+    t: `~65 milyon ışık yılı uzakta, Fırın Kümesi'nin kenarında: Fırın A ve küçük sarmal komşusu NGC 1317 tek karede, 9 saatte. Fırın A'nın kabukları ~3 milyar yıl önce başlayan ve hâlâ süren bir birleşmenin izleri.`,
+    en:{h:'Roman · Fornax A and NGC 1317', t:'~65 million light-years away, at the edge of the Fornax Cluster: Fornax A and its small spiral neighbor NGC 1317 in a single frame, in 9 hours. Fornax A\'s shells are the traces of a merger that began ~3 billion years ago and is still under way.'}},
+  {q: 'Abell 3128', h: 'Roman · Abell 3128 ve derin alan', d: 90, card: 1,
+    t: `İlk görüntülerin en uzağı: ~800 milyon ışık yılı uzaktaki Abell 3128 kümesi ve arkasında yüz binlerce gökada. Tayf da içeren tek ilk görüntü; Roman'ın asıl işi, böyle alanlarla kozmik ağın ve karanlık enerjinin haritasını çıkarmak. Tur burada bitiyor.`,
+    en:{h:'Roman · Abell 3128 and the deep field', t:'The most distant of the first images: the Abell 3128 cluster, ~800 million light-years away, with hundreds of thousands of galaxies behind it. The only first image that also has spectra; Roman\'s main job is to map the cosmic web and dark energy with fields like this. The tour ends here.'}},
+];
 const findStop = q => { const f = fold(q); return labels.find(l => (l.info && fold(l.info.n) === f) || fold(l.tx) === f); };
 let tour = null;
 const TOURS = {1: {list: TOUR, btn: 'tourBtn', start: 'tourStart', stop: 'tourStop', eyebrow: 'tourEyebrow'},
-  2: {list: TOUR2, btn: 'tour2Btn', start: 'tour2', stop: 'tour2Stop', eyebrow: 'tour2Eyebrow'}};
+  2: {list: TOUR2, btn: 'tour2Btn', start: 'tour2', stop: 'tour2Stop', eyebrow: 'tour2Eyebrow'},
+  3: {list: TOUR3, btn: 'tour3Btn', start: 'tour3', stop: 'tour3Stop', eyebrow: 'tour3Eyebrow'}};
 function tourBtns() { for (const k in TOURS) { const T = TOURS[k]; $(T.btn).textContent = t(tour && tour.k == k ? T.stop : T.start); } }
 function tourStart(k = 1) {
   const rot = tour ? tour.rot : controls.autoRotate;
-  const stops = TOURS[k].list.map(s => { const l = findStop(s.q); return l ? {...s, p: (l.info ? l.info.p : l.o.position).clone()} : null; }).filter(Boolean);
+  const stops = TOURS[k].list.map(s => { const l = findStop(s.q); return l ? {...s, p: (l.info ? l.info.p : l.o.position).clone(), info: l.info} : null; }).filter(Boolean);
   if (!stops.length) return;
   tour = {stops, i: 0, rot, k};
   controls.autoRotate = false;
@@ -2205,6 +2306,7 @@ function tourRender() {
 function tourGo(i) {
   tour.i = i; const s = tour.stops[i];
   flyTo(s.p, s.d, 2.4);
+  if (s.card && s.info) select(s.info);
   tourRender();
   $('tourPrev').disabled = i === 0;
   $('tourNext').disabled = i === tour.stops.length - 1;
@@ -2219,6 +2321,7 @@ function tourEnd() {
 const tourToggle = k => tour && tour.k === k ? tourEnd() : tourStart(k);
 $('tourBtn').onclick = () => tourToggle(1);
 $('tour2Btn').onclick = () => tourToggle(2);
+$('tour3Btn').onclick = () => tourToggle(3);
 $('tourPrev').onclick = () => { if (tour && tour.i > 0) tourGo(tour.i - 1); };
 $('tourNext').onclick = () => { if (tour) tour.i < tour.stops.length - 1 ? tourGo(tour.i + 1) : tourEnd(); };
 $('tourEnd').onclick = tourEnd;
@@ -2304,6 +2407,7 @@ addEventListener('keydown', e => {
   if (k === 'l') toggleChk('tLabels');
   else if (k === 't') tourToggle(1);
   else if (k === 'r') tourToggle(2);
+  else if (k === 'n') tourToggle(3);
   else if (k === 'i') catToggle();
   else if (k === 'm') measToggle();
   else if (k === 'o') toggleChk('tMotion');
@@ -2453,5 +2557,6 @@ renderer.setAnimationLoop(() => {
   labelR.render(scene, camera);
 });
 window.__cw = {OBJ, P, real, realPts, desi, desiPts, load2MRS, known: known.n, guess: guess.n, haze: haze.n, nodes: nodes.length, edges: ed.size, DC, zOfD, TL,
-  labels: labels.length, far: FAR.length, sc: SC.length, voids: VOIDS.length, tourOk: TOUR.every(s => findStop(s.q)), tour2Ok: TOUR2.every(s => findStop(s.q)), tour2Missing: TOUR2.filter(s => !findStop(s.q)).map(s => s.q)};
+  labels: labels.length, far: FAR.length, sc: SC.length, voids: VOIDS.length, tourOk: TOUR.every(s => findStop(s.q)), tour2Ok: TOUR2.every(s => findStop(s.q)), tour2Missing: TOUR2.filter(s => !findStop(s.q)).map(s => s.q),
+  tour3Ok: TOUR3.every(s => findStop(s.q)), tour3Missing: TOUR3.filter(s => !findStop(s.q)).map(s => s.q), ROMAN, romanRender, TOUR3, findStop, tourStart, tourGo, tourEnd};
 </script>
